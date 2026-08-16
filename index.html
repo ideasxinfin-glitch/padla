@@ -1,0 +1,1124 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import {
+  Trophy, Users, Calendar, Clock, MapPin, CheckCircle2, AlertTriangle,
+  Play, Share2, MessageSquare, Shield, RefreshCw, ChevronRight, Plus,
+  Search, Eye, Edit3, ArrowRight, Zap, Award, Sparkles, Filter,
+  Phone, RotateCcw, AlertCircle, Info, ExternalLink, QrCode, Check,
+  X, Layers, Grid, ChevronDown, Activity, HeartHandshake, UserCheck
+} from 'lucide-react';
+
+const INITIAL_TOURNAMENT = {
+  id: 'tourn-101',
+  name: 'Copa Mérida Pádel 2026',
+  slug: 'copa-merida-2026',
+  clubName: 'Padel Club Mérida',
+  startDate: '2026-03-20',
+  endDate: '2026-03-22',
+  status: 'in_progress', // draft, published, in_progress, completed
+  format: 'groups_elimination',
+  matchDurationMinutes: 60,
+  restDurationMinutes: 20,
+  tieBreakerRules: ['points', 'head_to_head', 'set_diff', 'game_diff'],
+  categories: [
+    { id: 'cat-1', name: '4ª Masculina', level: '4ª', gender: 'male' },
+    { id: 'cat-2', name: '3ª Mixta', level: '3ª', gender: 'mixed' }
+  ],
+  courts: [
+    { id: 'crt-1', name: 'Cancha 1 (Central)' },
+    { id: 'crt-2', name: 'Cancha 2' },
+    { id: 'crt-3', name: 'Cancha 3' },
+    { id: 'crt-4', name: 'Cancha 4' }
+  ],
+  teams: [
+    { id: 't1', player1: 'Carlos Pérez', player2: 'Luis Gómez', phone: '+529991234567', seed: 1, groupId: 'grp-a', token: 'tok-t1' },
+    { id: 't2', player1: 'Miguel López', player2: 'Jorge Ramírez', phone: '+529992345678', seed: 2, groupId: 'grp-a', token: 'tok-t2' },
+    { id: 't3', player1: 'Andrés Vera', player2: 'Fernando Solís', phone: '+529993456789', seed: null, groupId: 'grp-a', token: 'tok-t3' },
+    { id: 't4', player1: 'Roberto Cano', player2: 'Daniel Marín', phone: '+529994567890', seed: null, groupId: 'grp-a', token: 'tok-t4' },
+    { id: 't5', player1: 'Javier Peña', player2: 'Esteban Ortiz', phone: '+529995678901', seed: 3, groupId: 'grp-b', token: 'tok-t5' },
+    { id: 't6', player1: 'Gabriel Ríos', player2: 'Hugo Méndez', phone: '+529996789012', seed: 4, groupId: 'grp-b', token: 'tok-t6' },
+    { id: 't7', player1: 'Mateo Díaz', player2: 'Alejandro Cruz', phone: '+529997890123', seed: null, groupId: 'grp-b', token: 'tok-t7' },
+    { id: 't8', player1: 'Ricardo Franco', player2: 'Oscar Vela', phone: '+529998901234', seed: null, groupId: 'grp-b', token: 'tok-t8' }
+  ],
+  groups: [
+    { id: 'grp-a', categoryId: 'cat-1', name: 'Grupo A' },
+    { id: 'grp-b', categoryId: 'cat-1', name: 'Grupo B' }
+  ],
+  matches: [
+    {
+      id: 'm-1', categoryId: 'cat-1', groupId: 'grp-a', roundName: 'Grupo A - Ronda 1',
+      teamAId: 't1', teamBId: 't2', courtId: 'crt-1', scheduledTime: '18:00',
+      status: 'confirmed', set1A: 6, set1B: 4, set2A: 6, set2B: 3, set3A: 0, set3B: 0, winnerTeamId: 't1'
+    },
+    {
+      id: 'm-2', categoryId: 'cat-1', groupId: 'grp-a', roundName: 'Grupo A - Ronda 1',
+      teamAId: 't3', teamBId: 't4', courtId: 'crt-2', scheduledTime: '18:00',
+      status: 'confirmed', set1A: 3, set1B: 6, set2A: 4, set2B: 6, set3A: 0, set3B: 0, winnerTeamId: 't4'
+    },
+    {
+      id: 'm-3', categoryId: 'cat-1', groupId: 'grp-a', roundName: 'Grupo A - Ronda 2',
+      teamAId: 't1', teamBId: 't3', courtId: 'crt-1', scheduledTime: '19:10',
+      status: 'score_submitted', set1A: 6, set1B: 2, set2A: 6, set2B: 4, set3A: 0, set3B: 0, winnerTeamId: 't1', submittedByTeamId: 't1'
+    },
+    {
+      id: 'm-4', categoryId: 'cat-1', groupId: 'grp-a', roundName: 'Grupo A - Ronda 2',
+      teamAId: 't2', teamBId: 't4', courtId: 'crt-2', scheduledTime: '19:10',
+      status: 'in_progress', set1A: 0, set1B: 0, set2A: 0, set2B: 0, set3A: 0, set3B: 0, winnerTeamId: null
+    },
+    {
+      id: 'm-5', categoryId: 'cat-1', groupId: 'grp-b', roundName: 'Grupo B - Ronda 1',
+      teamAId: 't5', teamBId: 't6', courtId: 'crt-3', scheduledTime: '18:00',
+      status: 'confirmed', set1A: 6, set1B: 2, set2A: 7, set2B: 5, set3A: 0, set3B: 0, winnerTeamId: 't5'
+    },
+    {
+      id: 'm-6', categoryId: 'cat-1', groupId: 'grp-b', roundName: 'Grupo B - Ronda 1',
+      teamAId: 't7', teamBId: 't8', courtId: 'crt-4', scheduledTime: '18:00',
+      status: 'score_submitted', set1A: 4, set1B: 6, set2A: 6, set2B: 3, set3A: 6, set3B: 4, winnerTeamId: 't7', submittedByTeamId: 't7'
+    },
+    {
+      id: 'm-7', categoryId: 'cat-1', groupId: null, roundName: 'Semifinal 1',
+      bracketPosition: 1, teamAId: 't1', teamBId: 't6', courtId: 'crt-1', scheduledTime: '20:30',
+      status: 'scheduled', set1A: 0, set1B: 0, set2A: 0, set2B: 0, set3A: 0, set3B: 0, winnerTeamId: null
+    },
+    {
+      id: 'm-8', categoryId: 'cat-1', groupId: null, roundName: 'Semifinal 2',
+      bracketPosition: 2, teamAId: 't5', teamBId: 't4', courtId: 'crt-2', scheduledTime: '20:30',
+      status: 'scheduled', set1A: 0, set1B: 0, set2A: 0, set2B: 0, set3A: 0, set3B: 0, winnerTeamId: null
+    },
+    {
+      id: 'm-9', categoryId: 'cat-1', groupId: null, roundName: 'Gran Final',
+      bracketPosition: 3, teamAId: null, teamBId: null, courtId: 'crt-1', scheduledTime: '21:40',
+      status: 'pending', set1A: 0, set1B: 0, set2A: 0, set2B: 0, set3A: 0, set3B: 0, winnerTeamId: null
+    }
+  ],
+  auditLogs: [
+    { id: 'al-1', timestamp: '18:55', action: 'Marcador Registrado', matchName: 'Carlos/Luis vs Andrés/Fernando (6-2, 6-4)', user: 'Jugador (Carlos)' },
+    { id: 'al-2', timestamp: '18:45', action: 'Resultado Confirmado', matchName: 'Carlos/Luis vs Miguel/Jorge (6-4, 6-3)', user: 'Admin' }
+  ]
+};
+
+export default function App() {
+  const [tournament, setTournament] = useState(INITIAL_TOURNAMENT);
+  const [activeTab, setActiveTab] = useState('summary'); // summary, matches, standings, bracket, wizard, player, public, wa
+  const [selectedMatch, setSelectedMatch] = useState(null);
+  const [showScoreModal, setShowScoreModal] = useState(false);
+  const [showWaModal, setShowWaModal] = useState(false);
+  const [waMessage, setWaMessage] = useState('');
+  const [selectedTeamForPlayerView, setSelectedTeamForPlayerView] = useState('t1');
+  const [toastMessage, setToastMessage] = useState(null);
+
+  // Notification Toast Helper
+  const notify = (msg) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  // Standings calculation logic
+  const calculateGroupStandings = (groupId) => {
+    const groupTeams = tournament.teams.filter(t => t.groupId === groupId);
+    const groupMatches = tournament.matches.filter(m => m.groupId === groupId && m.status === 'confirmed');
+
+    const standingsMap = {};
+    groupTeams.forEach(team => {
+      standingsMap[team.id] = {
+        team,
+        played: 0,
+        won: 0,
+        lost: 0,
+        setsWon: 0,
+        setsLost: 0,
+        gamesWon: 0,
+        gamesLost: 0,
+        points: 0,
+      };
+    });
+
+    groupMatches.forEach(m => {
+      const teamA = standingsMap[m.teamAId];
+      const teamB = standingsMap[m.teamBId];
+
+      if (!teamA || !teamB) return;
+
+      teamA.played += 1;
+      teamB.played += 1;
+
+      // Sets calculation
+      let aSets = 0;
+      let bSets = 0;
+      if (m.set1A > m.set1B) aSets++; else if (m.set1B > m.set1A) bSets++;
+      if (m.set2A > m.set2B) aSets++; else if (m.set2B > m.set2A) bSets++;
+      if (m.set3A > m.set3B) aSets++; else if (m.set3B > m.set3A) bSets++;
+
+      teamA.setsWon += aSets;
+      teamA.setsLost += bSets;
+      teamB.setsWon += bSets;
+      teamB.setsLost += aSets;
+
+      // Games calculation
+      const totalGamesA = m.set1A + m.set2A + m.set3A;
+      const totalGamesB = m.set1B + m.set2B + m.set3B;
+      teamA.gamesWon += totalGamesA;
+      teamA.gamesLost += totalGamesB;
+      teamB.gamesWon += totalGamesB;
+      teamB.gamesLost += totalGamesA;
+
+      // Points & Winner
+      if (m.winnerTeamId === m.teamAId) {
+        teamA.won += 1;
+        teamA.points += 2;
+        teamB.lost += 1;
+        teamB.points += 1; // 1 pt for playing
+      } else if (m.winnerTeamId === m.teamBId) {
+        teamB.won += 1;
+        teamB.points += 2;
+        teamA.lost += 1;
+        teamA.points += 1;
+      }
+    });
+
+    // Sort by points -> set diff -> games diff
+    return Object.values(standingsMap).sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      const setDiffB = b.setsWon - b.setsLost;
+      const setDiffA = a.setsWon - a.setsLost;
+      if (setDiffB !== setDiffA) return setDiffB - setDiffA;
+      const gameDiffB = b.gamesWon - b.gamesLost;
+      const gameDiffA = a.gamesWon - a.gamesLost;
+      return gameDiffB - gameDiffA;
+    });
+  };
+
+  const handleSaveScore = (matchId, setScores, confirmImmediately = false) => {
+    const updatedMatches = tournament.matches.map(m => {
+      if (m.id === matchId) {
+        let winnerId = null;
+        let setsA = 0;
+        let setsB = 0;
+        if (setScores.set1A > setScores.set1B) setsA++; else if (setScores.set1B > setScores.set1A) setsB++;
+        if (setScores.set2A > setScores.set2B) setsA++; else if (setScores.set2B > setScores.set2A) setsB++;
+        if (setScores.set3A > setScores.set3B) setsA++; else if (setScores.set3B > setScores.set3A) setsB++;
+
+        if (setsA > setsB) winnerId = m.teamAId;
+        else if (setsB > setsA) winnerId = m.teamBId;
+
+        return {
+          ...m,
+          ...setScores,
+          winnerTeamId: winnerId,
+          status: confirmImmediately ? 'confirmed' : 'score_submitted',
+          submittedByTeamId: confirmImmediately ? null : m.teamAId
+        };
+      }
+      return m;
+    });
+
+    const matchObj = tournament.matches.find(m => m.id === matchId);
+    const teamA = tournament.teams.find(t => t.id === matchObj.teamAId);
+    const teamB = tournament.teams.find(t => t.id === matchObj.teamBId);
+
+    const logEntry = {
+      id: 'al-' + Date.now(),
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      action: confirmImmediately ? 'Marcador Oficial Confirmado' : 'Marcador Reportado',
+      matchName: `${teamA?.player1}/${teamA?.player2} vs ${teamB?.player1}/${teamB?.player2}`,
+      user: confirmImmediately ? 'Admin' : `Jugador (${teamA?.player1})`
+    };
+
+    setTournament({
+      ...tournament,
+      matches: updatedMatches,
+      auditLogs: [logEntry, ...tournament.auditLogs]
+    });
+
+    setShowScoreModal(false);
+    notify(confirmImmediately ? 'Resultado guardado y confirmado' : 'Resultado enviado a confirmación');
+  };
+
+  const handleConfirmScore = (matchId) => {
+    const updatedMatches = tournament.matches.map(m => {
+      if (m.id === matchId) {
+        return { ...m, status: 'confirmed' };
+      }
+      return m;
+    });
+
+    setTournament({ ...tournament, matches: updatedMatches });
+    notify('Resultado verificado y oficializado');
+  };
+
+  const handleUndoScore = (matchId) => {
+    const updatedMatches = tournament.matches.map(m => {
+      if (m.id === matchId) {
+        return {
+          ...m,
+          status: 'in_progress',
+          set1A: 0, set1B: 0, set2A: 0, set2B: 0, set3A: 0, set3B: 0,
+          winnerTeamId: null,
+          submittedByTeamId: null
+        };
+      }
+      return m;
+    });
+
+    setTournament({ ...tournament, matches: updatedMatches });
+    notify('Marcador reiniciado exitosamente');
+  };
+
+  const generateWaLink = (phone, text) => {
+    const cleanPhone = phone ? phone.replace(/[^0-9]/g, '') : '';
+    return `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+  };
+
+  const openWhatsAppModal = (text) => {
+    setWaMessage(text);
+    setShowWaModal(true);
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col antialiased selection:bg-emerald-500 selection:text-slate-950">
+      
+      {/* Toast Alert */}
+      {toastMessage && (
+        <div className="fixed top-5 right-5 z-50 bg-emerald-500 text-slate-950 font-semibold px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2 animate-bounce">
+          <CheckCircle2 className="w-5 h-5" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
+      {}
+      <header className="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="bg-gradient-to-tr from-emerald-500 to-lime-400 p-2.5 rounded-xl text-slate-950 font-black shadow-lg shadow-emerald-500/20">
+              <Trophy className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+                PadelPulse
+              </span>
+              <span className="hidden sm:inline-block ml-2 text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-medium">
+                PWA Admin
+              </span>
+            </div>
+          </div>
+
+          {/* Navigation Links */}
+          <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
+            <button
+              onClick={() => setActiveTab('summary')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'summary' ? 'bg-slate-800 text-emerald-400' : 'text-slate-400 hover:text-white'}`}
+            >
+              Resumen
+            </button>
+            <button
+              onClick={() => setActiveTab('matches')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'matches' ? 'bg-slate-800 text-emerald-400' : 'text-slate-400 hover:text-white'}`}
+            >
+              Mesa de Control
+            </button>
+            <button
+              onClick={() => setActiveTab('standings')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'standings' ? 'bg-slate-800 text-emerald-400' : 'text-slate-400 hover:text-white'}`}
+            >
+              Clasificación
+            </button>
+            <button
+              onClick={() => setActiveTab('bracket')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'bracket' ? 'bg-slate-800 text-emerald-400' : 'text-slate-400 hover:text-white'}`}
+            >
+              Cuadro
+            </button>
+            <button
+              onClick={() => setActiveTab('wa')}
+              className={`px-3 py-2 rounded-lg transition ${activeTab === 'wa' ? 'bg-slate-800 text-emerald-400' : 'text-slate-400 hover:text-white'}`}
+            >
+              Avisos WA
+            </button>
+          </nav>
+
+          {/* Mode Switchers */}
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setActiveTab('wizard')}
+              className="hidden lg:flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-2 rounded-lg transition border border-slate-700"
+            >
+              <Plus className="w-4 h-4 text-emerald-400" />
+              Nuevo Torneo
+            </button>
+            <button
+              onClick={() => setActiveTab('player')}
+              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition ${activeTab === 'player' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            >
+              <UserCheck className="w-4 h-4" />
+              Vista Jugador
+            </button>
+            <button
+              onClick={() => setActiveTab('public')}
+              className={`flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg transition ${activeTab === 'public' ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}`}
+            >
+              <Eye className="w-4 h-4" />
+              Web Pública
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Navigation Row */}
+        <div className="flex md:hidden overflow-x-auto border-t border-slate-800 px-2 py-1.5 gap-1 text-xs">
+          <button onClick={() => setActiveTab('summary')} className={`px-3 py-1.5 rounded-md whitespace-nowrap ${activeTab === 'summary' ? 'bg-slate-800 text-emerald-400 font-bold' : 'text-slate-400'}`}>Resumen</button>
+          <button onClick={() => setActiveTab('matches')} className={`px-3 py-1.5 rounded-md whitespace-nowrap ${activeTab === 'matches' ? 'bg-slate-800 text-emerald-400 font-bold' : 'text-slate-400'}`}>Mesa Control</button>
+          <button onClick={() => setActiveTab('standings')} className={`px-3 py-1.5 rounded-md whitespace-nowrap ${activeTab === 'standings' ? 'bg-slate-800 text-emerald-400 font-bold' : 'text-slate-400'}`}>Clasificación</button>
+          <button onClick={() => setActiveTab('bracket')} className={`px-3 py-1.5 rounded-md whitespace-nowrap ${activeTab === 'bracket' ? 'bg-slate-800 text-emerald-400 font-bold' : 'text-slate-400'}`}>Cuadro</button>
+          <button onClick={() => setActiveTab('wa')} className={`px-3 py-1.5 rounded-md whitespace-nowrap ${activeTab === 'wa' ? 'bg-slate-800 text-emerald-400 font-bold' : 'text-slate-400'}`}>Avisos</button>
+          <button onClick={() => setActiveTab('wizard')} className={`px-3 py-1.5 rounded-md whitespace-nowrap text-emerald-400 font-medium`}>+ Crear</button>
+        </div>
+      </header>
+
+      {}
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+        {/* TAB 1: SUMMARY / DASHBOARD */}
+        {activeTab === 'summary' && (
+          <div className="space-y-6">
+            
+            {/* Header Card */}
+            <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 border border-slate-800 rounded-2xl p-6 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-500/5 rounded-full blur-3xl -mr-20 -mt-20 pointer-events-none" />
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+                <div>
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs px-2.5 py-0.5 rounded-full font-bold flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                      EN CURSO
+                    </span>
+                    <span className="text-slate-400 text-xs flex items-center gap-1">
+                      <MapPin className="w-3.5 h-3.5" /> {tournament.clubName}
+                    </span>
+                  </div>
+                  <h1 className="text-2xl md:text-3xl font-black text-white">{tournament.name}</h1>
+                  <p className="text-slate-400 text-sm mt-1">Formato: Fase de Grupos + Cuadro Eliminatorio | 4 Canchas Activas</p>
+                </div>
+                
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setActiveTab('matches')}
+                    className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-4 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-500/20"
+                  >
+                    <Activity className="w-4 h-4" /> Mesa de Control
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Smart Attention & Priority Bar */}
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="bg-amber-500/20 text-amber-400 p-2 rounded-xl mt-0.5 md:mt-0">
+                  <AlertTriangle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-amber-300 text-sm">Atención Prioritaria del Organizador (2 Acción Pendiente)</h3>
+                  <p className="text-xs text-amber-200/80 mt-0.5">Hay 2 marcadores cargados por jugadores esperando tu confirmación y 1 grupo listo para semifinales.</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setActiveTab('matches')}
+                className="bg-amber-500 text-slate-950 font-bold text-xs px-3.5 py-2 rounded-lg hover:bg-amber-400 transition whitespace-nowrap"
+              >
+                Revisar Resultados
+              </button>
+            </div>
+
+            {/* Metrics Overview Grid */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <span className="text-slate-400 text-xs font-medium">Parejas Registradas</span>
+                <div className="text-2xl font-black text-white mt-1">{tournament.teams.length}</div>
+                <span className="text-xs text-emerald-400 font-medium">100% Confirmadas</span>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <span className="text-slate-400 text-xs font-medium">Partidos Totales</span>
+                <div className="text-2xl font-black text-white mt-1">{tournament.matches.length}</div>
+                <span className="text-xs text-slate-400 font-medium">En 2 Categorías</span>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <span className="text-slate-400 text-xs font-medium">Completados</span>
+                <div className="text-2xl font-black text-emerald-400 mt-1">
+                  {tournament.matches.filter(m => m.status === 'confirmed').length}
+                </div>
+                <span className="text-xs text-emerald-400 font-medium">Resultados Oficiales</span>
+              </div>
+              <div className="bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+                <span className="text-slate-400 text-xs font-medium">Pendientes/En Vivo</span>
+                <div className="text-2xl font-black text-amber-400 mt-1">
+                  {tournament.matches.filter(m => m.status !== 'confirmed').length}
+                </div>
+                <span className="text-xs text-amber-400 font-medium">En Cancha o Espera</span>
+              </div>
+            </div>
+
+            {/* Recent Audit Log Activity */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-bold text-white text-base flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-emerald-400" /> Historial de Cambios y Auditoría
+                </h3>
+                <span className="text-xs text-slate-400">Protección contra errores de dedo</span>
+              </div>
+              <div className="space-y-2">
+                {tournament.auditLogs.map(log => (
+                  <div key={log.id} className="bg-slate-950/60 border border-slate-800/80 p-3 rounded-xl flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2.5">
+                      <span className="text-slate-400 font-mono">{log.timestamp}</span>
+                      <span className="font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded">{log.action}</span>
+                      <span className="text-slate-200">{log.matchName}</span>
+                    </div>
+                    <span className="text-slate-500">Por {log.user}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+          </div>
+        )}
+
+        {}
+        {activeTab === 'matches' && (
+          <div className="space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-bold text-white flex items-center gap-2">
+                  Mesa de Control & Parrilla de Canchas
+                </h2>
+                <p className="text-xs text-slate-400 mt-0.5">Asignación en tiempo real y captura de marcadores rápida</p>
+              </div>
+
+              {/* Status Filters */}
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setSelectedMatch(null)}
+                  className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-3 py-2 rounded-xl transition flex items-center gap-1.5"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Cargar Resultado
+                </button>
+              </div>
+            </div>
+
+            {/* Courts Timeline / Grid View */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {tournament.courts.map(court => {
+                const courtMatches = tournament.matches.filter(m => m.courtId === court.id);
+                return (
+                  <div key={court.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col">
+                    <div className="flex items-center justify-between border-b border-slate-800 pb-3 mb-3">
+                      <span className="font-bold text-white text-sm flex items-center gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-emerald-400" /> {court.name}
+                      </span>
+                      <span className="text-[10px] bg-slate-800 text-slate-300 font-semibold px-2 py-0.5 rounded-full">
+                        {courtMatches.length} partidos
+                      </span>
+                    </div>
+
+                    <div className="space-y-2.5 flex-1">
+                      {courtMatches.map(m => {
+                        const teamA = tournament.teams.find(t => t.id === m.teamAId);
+                        const teamB = tournament.teams.find(t => t.id === m.teamBId);
+
+                        return (
+                          <div
+                            key={m.id}
+                            className={`p-3 rounded-xl border text-xs relative transition ${
+                              m.status === 'confirmed'
+                                ? 'bg-slate-950/40 border-slate-800 text-slate-400'
+                                : m.status === 'score_submitted'
+                                ? 'bg-amber-500/10 border-amber-500/40 text-slate-200'
+                                : 'bg-slate-950 border-slate-800 text-white'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between mb-1.5 text-[10px] font-semibold text-slate-400">
+                              <span>⏰ {m.scheduledTime} hrs</span>
+                              <span className={`px-1.5 py-0.5 rounded uppercase tracking-wider font-bold ${
+                                m.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-400' :
+                                m.status === 'score_submitted' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-300'
+                              }`}>
+                                {m.status === 'confirmed' ? 'Oficial' : m.status === 'score_submitted' ? 'Por Aprobar' : 'Programado'}
+                              </span>
+                            </div>
+
+                            {/* Teams Matchup */}
+                            <div className="space-y-1 font-semibold">
+                              <div className={`flex justify-between items-center ${m.winnerTeamId === m.teamAId ? 'text-emerald-400 font-bold' : ''}`}>
+                                <span>{teamA ? `${teamA.player1} / ${teamA.player2}` : 'TBD'}</span>
+                                {m.status === 'confirmed' && <span>{m.set1A}-{m.set2A}</span>}
+                              </div>
+                              <div className={`flex justify-between items-center ${m.winnerTeamId === m.teamBId ? 'text-emerald-400 font-bold' : ''}`}>
+                                <span>{teamB ? `${teamB.player1} / ${teamB.player2}` : 'TBD'}</span>
+                                {m.status === 'confirmed' && <span>{m.set1B}-{m.set2B}</span>}
+                              </div>
+                            </div>
+
+                            {/* Action Buttons inside Card */}
+                            <div className="mt-3 pt-2 border-t border-slate-800/80 flex items-center justify-between gap-1">
+                              {m.status === 'score_submitted' && (
+                                <button
+                                  onClick={() => handleConfirmScore(m.id)}
+                                  className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-1 px-2 rounded text-[11px] flex items-center justify-center gap-1"
+                                >
+                                  <Check className="w-3.5 h-3.5" /> Aprobar Resultado
+                                </button>
+                              )}
+                              {m.status === 'scheduled' && (
+                                <button
+                                  onClick={() => { setSelectedMatch(m); setShowScoreModal(true); }}
+                                  className="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold py-1 px-2 rounded text-[11px] flex items-center justify-center gap-1"
+                                >
+                                  <Edit3 className="w-3 h-3 text-emerald-400" /> Cargar Marcador
+                                </button>
+                              )}
+                              {m.status === 'confirmed' && (
+                                <button
+                                  onClick={() => handleUndoScore(m.id)}
+                                  className="text-[10px] text-slate-500 hover:text-rose-400 flex items-center gap-1 transition"
+                                >
+                                  <RotateCcw className="w-3 h-3" /> Reiniciar
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* List of All Matches with Search */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+              <h3 className="font-bold text-white text-base mb-4">Todos los Enfrentamientos del Torneo</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs text-slate-300">
+                  <thead className="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                    <tr>
+                      <th className="p-3">Ronda / Fila</th>
+                      <th className="p-3">Pareja A</th>
+                      <th className="p-3">Pareja B</th>
+                      <th className="p-3">Cancha & Hora</th>
+                      <th className="p-3">Resultado</th>
+                      <th className="p-3">Estado</th>
+                      <th className="p-3 text-right">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60">
+                    {tournament.matches.map(m => {
+                      const teamA = tournament.teams.find(t => t.id === m.teamAId);
+                      const teamB = tournament.teams.find(t => t.id === m.teamBId);
+                      const court = tournament.courts.find(c => c.id === m.courtId);
+
+                      return (
+                        <tr key={m.id} className="hover:bg-slate-800/40 transition">
+                          <td className="p-3 font-semibold text-white">{m.roundName}</td>
+                          <td className={`p-3 ${m.winnerTeamId === m.teamAId ? 'text-emerald-400 font-bold' : ''}`}>
+                            {teamA ? `${teamA.player1} / ${teamA.player2}` : 'Por definir'}
+                          </td>
+                          <td className={`p-3 ${m.winnerTeamId === m.teamBId ? 'text-emerald-400 font-bold' : ''}`}>
+                            {teamB ? `${teamB.player1} / ${teamB.player2}` : 'Por definir'}
+                          </td>
+                          <td className="p-3">
+                            {court?.name} <span className="text-slate-500">({m.scheduledTime})</span>
+                          </td>
+                          <td className="p-3 font-mono">
+                            {m.status === 'confirmed' || m.status === 'score_submitted'
+                              ? `${m.set1A}-${m.set1B}, ${m.set2A}-${m.set2B} ${m.set3A > 0 || m.set3B > 0 ? `(${m.set3A}-${m.set3B})` : ''}`
+                              : '—'}
+                          </td>
+                          <td className="p-3">
+                            <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                              m.status === 'confirmed' ? 'bg-emerald-500/10 text-emerald-400' :
+                              m.status === 'score_submitted' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'
+                            }`}>
+                              {m.status === 'confirmed' ? 'CONFIRMADO' : m.status === 'score_submitted' ? 'PENDIENTE' : 'PROGRAMADO'}
+                            </span>
+                          </td>
+                          <td className="p-3 text-right">
+                            {m.status === 'score_submitted' && (
+                              <button
+                                onClick={() => handleConfirmScore(m.id)}
+                                className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-2.5 py-1 rounded text-[10px]"
+                              >
+                                Aprobar
+                              </button>
+                            )}
+                            {m.status === 'scheduled' && (
+                              <button
+                                onClick={() => { setSelectedMatch(m); setShowScoreModal(true); }}
+                                className="bg-slate-800 hover:bg-slate-700 text-emerald-400 font-semibold px-2.5 py-1 rounded text-[10px]"
+                              >
+                                Cargar
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {}
+        {activeTab === 'standings' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-bold text-white">Clasificación de Grupos en Tiempo Real</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Calculada automáticamente según los marcadores oficiales confirmados</p>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {tournament.groups.map(group => {
+                const standings = calculateGroupStandings(group.id);
+
+                return (
+                  <div key={group.id} className="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+                    <div className="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                      <h3 className="font-bold text-white text-base flex items-center gap-2">
+                        <Award className="w-4 h-4 text-emerald-400" /> {group.name}
+                      </h3>
+                      <span className="text-xs text-slate-400">Pasan los 2 mejores a Semifinales</span>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-950 text-slate-400 text-[10px] uppercase font-bold border-b border-slate-800">
+                          <tr>
+                            <th className="p-2">#</th>
+                            <th className="p-2">Pareja</th>
+                            <th className="p-2 text-center">PJ</th>
+                            <th className="p-2 text-center">PG</th>
+                            <th className="p-2 text-center">PP</th>
+                            <th className="p-2 text-center">Sets</th>
+                            <th className="p-2 text-center">Juegos</th>
+                            <th className="p-2 text-center font-black text-emerald-400">PTS</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-800/60 font-medium">
+                          {standings.map((row, idx) => (
+                            <tr key={row.team.id} className={idx < 2 ? 'bg-emerald-500/5' : ''}>
+                              <td className="p-2 text-slate-400 font-bold">{idx + 1}</td>
+                              <td className="p-2 text-white font-semibold">
+                                {row.team.player1} / {row.team.player2}
+                                {idx < 2 && <span className="ml-1.5 text-[9px] bg-emerald-500/20 text-emerald-400 px-1.5 py-0.2 rounded font-bold">Pasa</span>}
+                              </td>
+                              <td className="p-2 text-center text-slate-300">{row.played}</td>
+                              <td className="p-2 text-center text-emerald-400 font-bold">{row.won}</td>
+                              <td className="p-2 text-center text-slate-400">{row.lost}</td>
+                              <td className="p-2 text-center text-slate-300">{row.setsWon}-{row.setsLost}</td>
+                              <td className="p-2 text-center text-slate-300">{row.gamesWon}-{row.gamesLost}</td>
+                              <td className="p-2 text-center text-emerald-400 font-black text-sm">{row.points}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Explanatory Rule Footer */}
+                    <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center gap-2 text-[11px] text-slate-400">
+                      <Info className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                      <span>Desempate aplicado: Puntos &gt; Enfrentamiento Directo &gt; Dif. Sets &gt; Dif. Juegos</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {}
+        {activeTab === 'bracket' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-bold text-white">Cuadro Eliminatorio (Brackets)</h2>
+              <p className="text-xs text-slate-400 mt-0.5">Avance automático de ganadores al confirmar resultados</p>
+            </div>
+
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 overflow-x-auto">
+              <div className="min-w-[600px] flex items-center justify-between gap-8 relative">
+
+                {/* Semifinals Column */}
+                <div className="w-1/2 space-y-8">
+                  <div className="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Semifinales</div>
+                  
+                  {tournament.matches.filter(m => m.roundName.includes('Semifinal')).map((m, idx) => {
+                    const teamA = tournament.teams.find(t => t.id === m.teamAId);
+                    const teamB = tournament.teams.find(t => t.id === m.teamBId);
+
+                    return (
+                      <div key={m.id} className="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2 relative">
+                        <div className="text-[10px] text-slate-500 font-semibold flex justify-between">
+                          <span>SF {idx + 1}</span>
+                          <span>{m.scheduledTime} hrs</span>
+                        </div>
+                        <div className={`p-2 rounded bg-slate-900 text-xs font-semibold flex justify-between ${m.winnerTeamId === m.teamAId ? 'border-l-2 border-emerald-400 text-emerald-400' : 'text-slate-300'}`}>
+                          <span>{teamA ? `${teamA.player1} / ${teamA.player2}` : '1º Grupo A'}</span>
+                          <span>{m.set1A > 0 ? `${m.set1A}-${m.set2A}` : ''}</span>
+                        </div>
+                        <div className={`p-2 rounded bg-slate-900 text-xs font-semibold flex justify-between ${m.winnerTeamId === m.teamBId ? 'border-l-2 border-emerald-400 text-emerald-400' : 'text-slate-300'}`}>
+                          <span>{teamB ? `${teamB.player1} / ${teamB.player2}` : '2º Grupo B'}</span>
+                          <span>{m.set1B > 0 ? `${m.set1B}-${m.set2B}` : ''}</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Connector Line */}
+                <div className="hidden md:flex flex-col items-center justify-center text-slate-700">
+                  <ChevronRight className="w-8 h-8 text-emerald-500/40" />
+                </div>
+
+                {/* Final Column */}
+                <div className="w-1/2">
+                  <div className="text-xs font-bold text-amber-400 uppercase tracking-wider mb-2">Gran Final</div>
+                  
+                  {tournament.matches.filter(m => m.roundName.includes('Final')).map(m => {
+                    const teamA = tournament.teams.find(t => t.id === m.teamAId);
+                    const teamB = tournament.teams.find(t => t.id === m.teamBId);
+
+                    return (
+                      <div key={m.id} className="bg-slate-950 border-2 border-amber-500/40 rounded-xl p-4 space-y-3 relative shadow-xl shadow-amber-500/5">
+                        <div className="text-[10px] text-amber-400 font-bold flex justify-between uppercase">
+                          <span>🏆 Partido por el Título</span>
+                          <span>{m.scheduledTime} hrs</span>
+                        </div>
+                        <div className="p-2.5 rounded bg-slate-900 text-xs font-bold text-slate-300 flex justify-between">
+                          <span>{teamA ? `${teamA.player1} / ${teamA.player2}` : 'Ganador Semifinal 1'}</span>
+                          <span>—</span>
+                        </div>
+                        <div className="p-2.5 rounded bg-slate-900 text-xs font-bold text-slate-300 flex justify-between">
+                          <span>{teamB ? `${teamB.player1} / ${teamB.player2}` : 'Ganador Semifinal 2'}</span>
+                          <span>—</span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+              </div>
+            </div>
+          </div>
+        )}
+
+        {}
+        {activeTab === 'wizard' && (
+          <div className="max-w-3xl mx-auto space-y-6">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="bg-emerald-500 text-slate-950 p-2.5 rounded-xl font-black">
+                  <Plus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-white">Asistente de Creación de Torneo (Wizard)</h2>
+                  <p className="text-xs text-slate-400">Configura tu torneo en 6 pasos ultrarápidos</p>
+                </div>
+              </div>
+
+              {/* Wizard Steps Progress */}
+              <div className="grid grid-cols-3 md:grid-cols-6 gap-2 mb-8">
+                {['Info', 'Categorías', 'Formato', 'Canchas', 'Jugadores', 'Generar'].map((step, idx) => (
+                  <div key={idx} className={`p-2 rounded-lg text-center text-xs font-bold border ${idx === 0 ? 'bg-emerald-500/10 border-emerald-500 text-emerald-400' : 'bg-slate-950 border-slate-800 text-slate-500'}`}>
+                    {idx + 1}. {step}
+                  </div>
+                ))}
+              </div>
+
+              {/* Step Form Mock */}
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Nombre del Torneo</label>
+                  <input type="text" defaultValue="Copa Primavera Pádel 2026" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1">Club / Sede</label>
+                    <input type="text" defaultValue="Padel Center Cancún" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-300 mb-1">Número de Canchas</label>
+                    <input type="number" defaultValue="4" className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-300 mb-1">Formato de Competición</label>
+                  <select className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <option>Fase de Grupos + Cuadro Eliminatorio (Recomendado)</option>
+                    <option>Round Robin Todos contra Todos</option>
+                    <option>Eliminación Directa con Consolación</option>
+                  </select>
+                </div>
+
+                <div className="pt-4 border-t border-slate-800 flex justify-end gap-3">
+                  <button
+                    onClick={() => { setActiveTab('summary'); notify('Nuevo Torneo borrador configurado'); }}
+                    className="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-5 py-2.5 rounded-xl transition text-sm"
+                  >
+                    Generar Torneo Automáticamente
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {}
+        {activeTab === 'player' && (
+          <div className="max-w-md mx-auto space-y-6">
+            <div className="bg-slate-900 border-2 border-emerald-500/40 rounded-3xl p-6 shadow-2xl space-y-6">
+              
+              {/* Selector for Simulation */}
+              <div className="bg-slate-950 border border-slate-800 p-3 rounded-2xl flex items-center justify-between text-xs">
+                <span className="text-slate-400 font-medium">Simular vista de:</span>
+                <select
+                  value={selectedTeamForPlayerView}
+                  onChange={(e) => setSelectedTeamForPlayerView(e.target.value)}
+                  className="bg-slate-900 border border-slate-700 text-emerald-400 font-bold rounded-lg px-2.5 py-1 text-xs focus:outline-none"
+                >
+                  {tournament.teams.map(t => (
+                    <option key={t.id} value={t.id}>{t.player1} / {t.player2}</option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Player Personal Header */}
+              {(() => {
+                const team = tournament.teams.find(t => t.id === selectedTeamForPlayerView);
+                const nextMatch = tournament.matches.find(m => (m.teamAId === team?.id || m.teamBId === team?.id) && m.status !== 'confirmed');
+                const rivalId = nextMatch?.teamAId === team?.id ? nextMatch?.teamBId : nextMatch?.teamAId;
+                const rival = tournament.teams.find(t => t.id === rivalId);
+                const court = tournament.courts.find(c => c.id === nextMatch?.courtId);
+
+                return (
+                  <>
+                    <div className="text-center space-y-1">
+                      <span className="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full font-bold uppercase tracking-wider">
+                        Tu Portal del Jugador
+                      </span>
+                      <h2 className="text-xl font-black text-white mt-2">{team?.player1} & {team?.player2}</h2>
+                      <p className="text-xs text-slate-400">{tournament.name}</p>
+                    </div>
+
+                    {/* KEY CARD: ¿CUÁNDO Y DÓNDE JUEGO? */}
+                    <div className="bg-gradient-to-br from-emerald-500/20 to-slate-950 border border-emerald-500/40 p-5 rounded-2xl space-y-4">
+                      <div className="flex justify-between items-center text-xs font-bold text-emerald-400 uppercase tracking-wide">
+                        <span>🎾 PRÓXIMO PARTIDO</span>
+                        <span className="bg-emerald-500 text-slate-950 px-2 py-0.5 rounded text-[10px]">{nextMatch?.scheduledTime || '19:10'} HRS</span>
+                      </div>
+
+                      {nextMatch ? (
+                        <div className="space-y-3">
+                          <div className="bg-slate-950/80 p-3 rounded-xl space-y-1 text-xs">
+                            <div className="text-slate-400">Rival:</div>
+                            <div className="text-white font-bold text-sm">{rival ? `${rival.player1} / ${rival.player2}` : 'Por Definir'}</div>
+                          </div>
+
+                          <div className="grid grid-cols-2 gap-2 text-xs">
+                            <div className="bg-slate-950/80 p-2.5 rounded-xl">
+                              <span className="text-slate-400 text-[10px] block">Cancha:</span>
+                              <span className="text-white font-bold">{court?.name || 'Cancha 1'}</span>
+                            </div>
+                            <div className="bg-slate-950/80 p-2.5 rounded-xl">
+                              <span className="text-slate-400 text-[10px] block">Estado:</span>
+                              <span className="text-emerald-400 font-bold">Confirmado</span>
+                            </div>
+                          </div>
+
+                          <button
+                            onClick={() => { setSelectedMatch(nextMatch); setShowScoreModal(true); }}
+                            className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition text-xs shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
+                          >
+                            <Edit3 className="w-4 h-4" /> Reportar Marcador al Finalizar
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="text-center py-4 text-xs text-slate-400">
+                          🎉 ¡Todos tus partidos de grupo están al día!
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Quick Standings Summary */}
+                    <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 space-y-2">
+                      <div className="flex justify-between items-center text-xs text-slate-300 font-bold">
+                        <span>Tu Posición en Grupo</span>
+                        <span className="text-emerald-400">1º Lugar (6 Puntos)</span>
+                      </div>
+                      <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                        <div className="bg-emerald-500 h-full w-3/4 rounded-full" />
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+
+            </div>
+          </div>
+        )}
+
+        {}
+        {activeTab === 'public' && (
+          <div className="space-y-6">
+            <div className="bg-gradient-to-r from-slate-900 to-slate-950 border border-slate-800 rounded-2xl p-6 text-center space-y-3">
+              <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1 rounded-full font-bold">
+                Sitio Público Directo del Torneo
+              </span>
+              <h1 className="text-3xl font-black text-white">{tournament.name}</h1>
+              <p className="text-slate-400 text-xs max-w-md mx-auto">Comparte este enlace o código QR con los espectadores y patrocinadores del club</p>
+              
+              <div className="flex justify-center pt-2">
+                <div className="bg-white p-3 rounded-2xl shadow-xl">
+                  <QrCode className="w-28 h-28 text-slate-950" />
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {}
+        {activeTab === 'wa' && (
+          <div className="max-w-2xl mx-auto space-y-6">
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="bg-emerald-500/20 text-emerald-400 p-2.5 rounded-xl">
+                  <MessageSquare className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-white">Centro de Mensajes de WhatsApp</h2>
+                  <p className="text-xs text-slate-400">Sin APIs costosas: Genera intents directos preformateados</p>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <button
+                  onClick={() => openWhatsAppModal(`🎾 *COPA MÉRIDA 2026 - PÁDEL*\n---------------------------------------\nHola Carlos / Luis, su próximo partido está listo:\n\n🆚 Rival: Miguel / Jorge\n📍 Cancha 1 (Central)\n🕗 Hora: 18:00 hrs\n\n👇 Reporta tu marcador aquí:\nhttps://padelpulse.app/j/tok-t1`)}
+                  className="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 p-4 rounded-xl text-left flex items-center justify-between group transition"
+                >
+                  <div>
+                    <div className="font-bold text-white text-sm">Aviso de Próximo Partido</div>
+                    <div className="text-xs text-slate-400 mt-0.5">Envía cancha, hora y rival con enlace directo de reporte</div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-emerald-400 group-hover:translate-x-1 transition" />
+                </button>
+
+                <button
+                  onClick={() => openWhatsAppModal(`📢 *TABLA ACTUALIZADA DE GRUPOS*\nYa están disponibles los resultados oficiales y posiciones del Grupo A:\nhttps://padelpulse.app/t/copa-merida-2026`)}
+                  className="w-full bg-slate-950 hover:bg-slate-800 border border-slate-800 p-4 rounded-xl text-left flex items-center justify-between group transition"
+                >
+                  <div>
+                    <div className="font-bold text-white text-sm">Difusión de Tablas y Clasificación</div>
+                    <div className="text-xs text-slate-400 mt-0.5">Notifica a todos los participantes sobre el estado general</div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-emerald-400 group-hover:translate-x-1 transition" />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+      </main>
+
+      {}
+      {showScoreModal && selectedMatch && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="font-bold text-white text-base">Captura de Marcador</h3>
+              <button onClick={() => setShowScoreModal(false)} className="text-slate-400 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Score Entry Form */}
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const fd = new FormData(e.target);
+              handleSaveScore(selectedMatch.id, {
+                set1A: parseInt(fd.get('s1a') || 0),
+                set1B: parseInt(fd.get('s1b') || 0),
+                set2A: parseInt(fd.get('s2a') || 0),
+                set2B: parseInt(fd.get('s2b') || 0),
+                set3A: parseInt(fd.get('s3a') || 0),
+                set3B: parseInt(fd.get('s3b') || 0),
+              }, true);
+            }} className="space-y-4">
+
+              <div className="space-y-2">
+                <div className="grid grid-cols-4 gap-2 text-center text-xs font-bold text-slate-400">
+                  <span className="col-span-1 text-left">Pareja</span>
+                  <span>Set 1</span>
+                  <span>Set 2</span>
+                  <span>Set 3 / ST</span>
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 items-center">
+                  <span className="text-xs font-bold text-white truncate">
+                    {tournament.teams.find(t => t.id === selectedMatch.teamAId)?.player1 || 'Pareja A'}
+                  </span>
+                  <input name="s1a" type="number" defaultValue="6" className="bg-slate-950 border border-slate-800 rounded-lg p-2 text-center text-white font-mono font-bold" />
+                  <input name="s2a" type="number" defaultValue="6" className="bg-slate-950 border border-slate-800 rounded-lg p-2 text-center text-white font-mono font-bold" />
+                  <input name="s3a" type="number" defaultValue="0" className="bg-slate-950 border border-slate-800 rounded-lg p-2 text-center text-white font-mono font-bold" />
+                </div>
+
+                <div className="grid grid-cols-4 gap-2 items-center">
+                  <span className="text-xs font-bold text-white truncate">
+                    {tournament.teams.find(t => t.id === selectedMatch.teamBId)?.player1 || 'Pareja B'}
+                  </span>
+                  <input name="s1b" type="number" defaultValue="4" className="bg-slate-950 border border-slate-800 rounded-lg p-2 text-center text-white font-mono font-bold" />
+                  <input name="s2b" type="number" defaultValue="3" className="bg-slate-950 border border-slate-800 rounded-lg p-2 text-center text-white font-mono font-bold" />
+                  <input name="s3b" type="number" defaultValue="0" className="bg-slate-950 border border-slate-800 rounded-lg p-2 text-center text-white font-mono font-bold" />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition text-xs shadow-lg shadow-emerald-500/20"
+              >
+                Guardar y Confirmar Resultado
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {}
+      {showWaModal && (
+        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full space-y-4">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="font-bold text-white text-base">Aviso Preformateado para WhatsApp</h3>
+              <button onClick={() => setShowWaModal(false)} className="text-slate-400 hover:text-white">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <textarea
+              readOnly
+              value={waMessage}
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 font-mono h-36 focus:outline-none"
+            />
+
+            <a
+              href={generateWaLink('+529991234567', waMessage)}
+              target="_blank"
+              rel="noreferrer"
+              className="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold py-3 rounded-xl transition text-xs flex items-center justify-center gap-2"
+            >
+              <MessageSquare className="w-4 h-4" /> Abrir en WhatsApp
+            </a>
+          </div>
+        </div>
+      )}
+
+    </div>
+  );
+}
